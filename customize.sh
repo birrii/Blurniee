@@ -66,5 +66,14 @@ set_permissions() {
 ##########################################################################################
 
 SKIPUNZIP=1
-unzip -qjo "$ZIPFILE" 'common/functions.sh' -d $TMPDIR >&2
-. $TMPDIR/functions.sh
+# MMT-Extended expects common/functions.sh; keep fallback for legacy archives.
+if unzip -l "$ZIPFILE" 2>/dev/null | grep -q 'common/functions\.sh'; then
+  unzip -qjo "$ZIPFILE" 'common/functions.sh' -d $TMPDIR >&2
+  . $TMPDIR/functions.sh
+elif unzip -l "$ZIPFILE" 2>/dev/null | grep -q 'common/function\.sh'; then
+  unzip -qjo "$ZIPFILE" 'common/function.sh' -d $TMPDIR >&2
+  . $TMPDIR/function.sh
+else
+  ui_print "! Missing common/functions.sh in archive"
+  abort "! Corrupted module archive"
+fi
